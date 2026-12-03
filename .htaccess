@@ -1,0 +1,179 @@
+# Pure Lush Cleaning Co.
+# https://purelush.escolats.com.br
+# Hostinger (LiteSpeed) and Apache 2.4
+
+Options -Indexes -MultiViews
+# Folders such as /lp are served without a trailing slash (see Clean URLs)
+DirectorySlash Off
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+ServerSignature Off
+FileETag MTime Size
+
+ErrorDocument 403 /404.html
+ErrorDocument 404 /404.html
+
+# ---------------------------------------------------------------
+# MIME types
+# ---------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType application/manifest+json  webmanifest
+  AddType image/avif                 avif
+  AddType image/webp                 webp
+  AddType image/svg+xml              svg
+  AddType image/x-icon               ico
+  AddType font/woff2                 woff2
+  AddType text/vcard                 vcf
+  AddType text/plain                 txt
+  AddCharset utf-8 .html .css .js .mjs .json .webmanifest .txt .xml .svg .vcf
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # -------------------------------------------------------------
+  # Antispam and hardening
+  # -------------------------------------------------------------
+
+  # A static site only answers reads
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$
+  RewriteRule ^ - [R=405,L]
+
+  # Hidden files and folders, except .well-known (SSL validation)
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+  # Common exploit probes. This site has no WordPress, PHP or admin panel
+  RewriteRule (^|/)(wp-admin|wp-includes|wp-content|wp-login\.php|xmlrpc\.php|wp-config|phpmyadmin|pma|cgi-bin|vendor/phpunit|\.env|\.git|composer\.(json|lock)|package(-lock)?\.json)(/|$) - [F,L,NC]
+  RewriteRule \.(php[0-9]?|phtml|asp|aspx|jsp|cgi|pl|sh|sql|bak|old|orig|swp|log|ini|conf|md)$ - [F,L,NC]
+
+  # Injection attempts in the query string
+  RewriteCond %{QUERY_STRING} (<|%3C)\s*/?\s*script [NC,OR]
+  RewriteCond %{QUERY_STRING} (union(\s|%20|\+)+(all(\s|%20|\+)+)?select|concat\s*\(|base64_(en|de)code|GLOBALS(=|\[|%[0-9A-F]{2})|_REQUEST(=|\[|%[0-9A-F]{2})) [NC,OR]
+  RewriteCond %{QUERY_STRING} (\.\./|%2e%2e%2f|etc/passwd|proc/self/environ|boot\.ini) [NC]
+  RewriteRule ^ - [F,L]
+
+  # Scrapers, vulnerability scanners and aggressive crawlers
+  RewriteCond %{HTTP_USER_AGENT} (MJ12bot|DotBot|BLEXBot|serpstatbot|DataForSeoBot|MegaIndex|Barkrowler|ZoominfoBot|Bytespider|PetalBot|AspiegelBot|HTTrack|WebCopier|WebZIP|SiteSnagger|sqlmap|nikto|nmap|masscan|zgrab|Nuclei|WPScan|acunetix|netsparker|libwww-perl|python-requests|Go-http-client|scrapy) [NC]
+  RewriteRule ^ - [F,L]
+
+  # Referrer spam
+  RewriteCond %{HTTP_REFERER} (semalt|buttons-for-website|buttons-for-your-website|darodar|best-seo-offer|best-seo-solution|ilovevitaly|priceg|blackhatworth|hulfingtonpost|free-share-buttons|get-free-traffic-now|o-o-6-o-o|social-buttons|trafficmonetize|webmonetizer|7makemoneyonline|simple-share-buttons) [NC]
+  RewriteRule ^ - [F,L]
+
+  # -------------------------------------------------------------
+  # HTTPS and canonical host (www goes to the bare subdomain)
+  # -------------------------------------------------------------
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
+
+  # -------------------------------------------------------------
+  # Clean URLs: no .html, no index, no trailing slash
+  # -------------------------------------------------------------
+
+  # /index.html and /lp/index.html go to / and /lp
+  RewriteCond %{THE_REQUEST} \s/+(?:([^?\s]*?)/)?index(?:\.html)?[?\s] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+
+  # /page.html goes to /page (only for requests typed by a visitor, never for our own rewrite)
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)\.html[?\s] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+
+  # /page/ and /lp/ go to /page and /lp
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # /lp serves lp/index.html (the landing page) without adding a slash
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+)$ $1/index.html [L]
+
+  # /page serves page.html without showing it
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+# ---------------------------------------------------------------
+# Security headers
+# ---------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+# ---------------------------------------------------------------
+# Clean cache: /clean-cache tells the browser to drop its copy of the site
+# ---------------------------------------------------------------
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/clean-cache" CLEAN_CACHE
+  SetEnvIf Request_URI "^/_astro/" IMMUTABLE
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set Clear-Site-Data "\"cache\", \"storage\"" env=CLEAN_CACHE
+  Header always set Clear-Site-Data "\"cache\", \"storage\"" env=REDIRECT_CLEAN_CACHE
+  Header always set Cache-Control "no-store, max-age=0" env=CLEAN_CACHE
+  Header always set Cache-Control "no-store, max-age=0" env=REDIRECT_CLEAN_CACHE
+</IfModule>
+
+# ---------------------------------------------------------------
+# Compression (LiteSpeed also serves Brotli on its own)
+# ---------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/vcard application/javascript text/javascript application/json application/ld+json application/manifest+json application/xml application/rss+xml image/svg+xml image/x-icon font/ttf font/otf
+</IfModule>
+
+# ---------------------------------------------------------------
+# Browser cache
+# ---------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault                           "access plus 1 month"
+  ExpiresByType text/html                  "access plus 0 seconds"
+  ExpiresByType application/xml            "access plus 1 day"
+  ExpiresByType text/xml                   "access plus 1 day"
+  ExpiresByType text/plain                 "access plus 1 day"
+  ExpiresByType application/manifest+json  "access plus 1 week"
+  ExpiresByType text/css                   "access plus 1 year"
+  ExpiresByType application/javascript     "access plus 1 year"
+  ExpiresByType text/javascript            "access plus 1 year"
+  ExpiresByType font/woff2                 "access plus 1 year"
+  ExpiresByType image/avif                 "access plus 1 month"
+  ExpiresByType image/webp                 "access plus 1 month"
+  ExpiresByType image/jpeg                 "access plus 1 month"
+  ExpiresByType image/png                  "access plus 1 month"
+  ExpiresByType image/svg+xml              "access plus 1 month"
+  ExpiresByType image/x-icon               "access plus 1 month"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # HTML always checks for a new version
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  # Astro build files have a hash in the name, so they never change
+  Header set Cache-Control "public, max-age=31536000, immutable" env=IMMUTABLE
+  Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_IMMUTABLE
+  # Contact card downloads as a file
+  <FilesMatch "\.vcf$">
+    Header set Content-Disposition "attachment; filename=\"Pure Lush Cleaning Co.vcf\""
+  </FilesMatch>
+  # Keep private pages and text files out of search results
+  <FilesMatch "^(404|redirect|clean-cache)\.html$">
+    Header set X-Robots-Tag "noindex, follow"
+  </FilesMatch>
+  <FilesMatch "\.(vcf|webmanifest)$">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
+</IfModule>

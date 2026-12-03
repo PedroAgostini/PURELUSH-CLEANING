@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Pure Lush Cleaning Co.;;;;
+FN:Pure Lush Cleaning Co.
+ORG:Pure Lush Cleaning Co LLC
+X-ABShowAs:COMPANY
+TEL;TYPE=WORK,VOICE:+12153833100
+EMAIL;TYPE=INTERNET,WORK:hello@purelushcleaning.com
+URL:https://purelush.escolats.com.br
+X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/purelushcleaning
+X-SOCIALPROFILE;TYPE=facebook:https://www.facebook.com/purelushcleaning
+ADR;TYPE=WORK:;;;Greater Philadelphia;PA;;USA
+NOTE:House cleaning for Greater Philadelphia and South Jersey. Monday to Saturday, 8 AM to 6 PM.
+END:VCARD

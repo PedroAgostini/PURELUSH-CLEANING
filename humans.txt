@@ -1,0 +1,18 @@
+/* TEAM */
+Founder: Ana Simoes
+Sales and Marketing Manager: Christopher Esteves
+Business Manager: Daniel Esteves
+Company: Pure Lush Cleaning Co LLC
+Contact: hello@purelushcleaning.com
+Location: Greater Philadelphia, Pennsylvania, USA
+
+/* THANKS */
+Every family that has let us into their home since 1990.
+
+/* SITE */
+Last update: 2026/12/03
+Language: English (US)
+Doctype: HTML5
+Standards: HTML5, CSS3, WCAG 2.2 AA, Schema.org
+Components: Astro, Leaflet, OpenStreetMap, Sharp
+Typeface: Hanken Grotesk
