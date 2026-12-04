@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thank You | Pure Lush Cleaning Co.</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f1e9">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/house-cleaning/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/house-cleaning/lp.css?v=13">
+<script src="/lead-config.js"></script>
+<script>
+  // Only reachable after a successful send. The conversion fires once per lead.
+  (function () {
+    var lead = null;
+    try { lead = JSON.parse(sessionStorage.getItem("pl_lead") || "null"); } catch (e) {}
+    if (!lead || !lead.id) { location.replace("/"); return; }
+    window.dataLayer = window.dataLayer || [];
+    if (!lead.fired) {
+      window.dataLayer.push({
+        event: "generate_lead",
+        lead_id: lead.id,
+        form_id: lead.form || "house_cleaning_quote",
+        service: lead.service || "",
+        frequency: lead.frequency || "",
+        bedrooms: lead.bedrooms || "",
+        bathrooms: lead.bathrooms || ""
+      });
+      lead.fired = true;
+      try { sessionStorage.setItem("pl_lead", JSON.stringify(lead)); } catch (e) {}
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+      if (a) window.dataLayer.push({ event: "phone_click", click_location: "thank-you" });
+    });
+  })();
+</script>
+<style>
+  .ty { min-height: calc(100svh - 72px); display: grid; place-items: center; padding: 48px 0 96px; }
+  .ty__card { max-width: 640px; margin-inline: auto; text-align: center; background: var(--paper); border-radius: var(--r-xl); box-shadow: var(--shadow-2); padding: clamp(36px, 6vw, 64px); }
+  .ty__mark { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 28px; border-radius: 50%; background: var(--ink); color: var(--brass); }
+  .ty__mark .ico { width: 30px; height: 30px; stroke-width: 2; }
+  .ty h1 { font-size: clamp(34px, 4.6vw, 52px); letter-spacing: -.034em; }
+  .ty .lead { margin-inline: auto; max-width: 30em; }
+  .ty__call { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .ty__call p { color: var(--muted); margin-bottom: 14px; }
+  .ty__back { display: inline-block; margin-top: 22px; color: var(--muted); font-size: 15px; }
+  @media (max-width: 720px) { body { padding-bottom: 0; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+</svg>
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="hdr__logo" href="/" aria-label="Pure Lush Cleaning Co.">
+      <img src="/house-cleaning/brand/logo-dark.svg" alt="Pure Lush Cleaning Co." width="158" height="47">
+    </a>
+  </div>
+</header>
+<main class="ty">
+  <div class="wrap">
+    <div class="ty__card">
+      <span class="ty__mark"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1>Thank You for Choosing Pure&nbsp;Lush!</h1>
+      <p class="lead">We've received your cleaning quote request. Our team will be in touch to learn more about your home and help you find the right cleaning&nbsp;plan.</p>
+      <div class="ty__call">
+        <p>Need to speak with us sooner?</p>
+        <a class="btn" href="tel:+12153833100"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>(215) 383-3100</a>
+      </div>
+      <a class="ty__back" href="/">Back to the home page</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

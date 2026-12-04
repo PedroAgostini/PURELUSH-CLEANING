@@ -57,6 +57,8 @@ Este repositório é o **site pronto**, em arquivos estáticos (HTML, CSS, JavaS
 | `/privacy-policy` | `privacy-policy.html` | ✅ |
 | `/terms-of-use` | `terms-of-use.html` | ✅ |
 | `/lp` | `lp/index.html` | ❌ noindex (tráfego pago) |
+| `/house-cleaning` | `house-cleaning/index.html` | ✅ (tráfego pago, Google Search) |
+| `/thanks` | `thanks.html` | ❌ noindex (agradecimento de todos os formulários) |
 | `/redirect` | `redirect.html` | ❌ noindex (cartão de visitas) |
 | `/clean-cache` | `clean-cache.html` | ❌ noindex (limpa o cache do visitante) |
 | qualquer endereço inexistente | `404.html` | ❌ |
@@ -74,6 +76,9 @@ Este repositório é o **site pronto**, em arquivos estáticos (HTML, CSS, JavaS
 ├── clean-cache.html         limpa o cache do navegador e volta para a home
 ├── 404.html                 página de erro
 ├── lp/                      landing page de anúncios (app compilado)
+├── house-cleaning/          landing page residencial (HTML, CSS e JS editáveis)
+├── thanks.html              agradecimento único de todos os formulários
+├── lead-config.js           webhook e GTM de todos os formulários
 ├── _astro/                  CSS, JS e imagens otimizadas (AVIF e WebP)
 ├── brand/                   logos e ícones da marca
 ├── .htaccess                URLs limpas, HTTPS, cache, segurança e antispam
@@ -115,7 +120,9 @@ Este repositório é o **site pronto**, em arquivos estáticos (HTML, CSS, JavaS
 
 ## Formulários de orçamento
 
-Os formulários da home e da landing page enviam o lead em JSON para um webhook (Zapier, Make, n8n ou CRM). A URL do webhook fica dentro dos arquivos JavaScript compilados. **Nesta versão ela está vazia**, então os formulários mostram uma mensagem de teste e não enviam nada.
+Os formulários da home, do `/lp` e do `/house-cleaning` enviam o lead em JSON para um webhook (Zapier, Make, n8n ou CRM). **A URL do webhook e o ID do GTM ficam em um só lugar: `lead-config.js`**, na raiz. Enquanto o webhook estiver vazio, os formulários ficam em modo de teste e não enviam nada.
+
+Depois de um envio bem-sucedido, todos os formulários levam para `/thanks`, que dispara o evento `generate_lead` uma única vez por lead (com `lead_id`, sem dados pessoais). Quem abre `/thanks` direto volta para a home. O `lead-config.js` também guarda UTMs e GCLID da visita e os envia junto com o lead.
 
 Proteções antispam dos formulários:
 - campo oculto (honeypot);

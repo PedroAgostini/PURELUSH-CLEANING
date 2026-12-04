@@ -165,12 +165,16 @@ ErrorDocument 404 /404.html
   # Astro build files have a hash in the name, so they never change
   Header set Cache-Control "public, max-age=31536000, immutable" env=IMMUTABLE
   Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_IMMUTABLE
+  # Lead settings (webhook, GTM) must reach visitors as soon as they change
+  <FilesMatch "^lead-config\.js$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
   # Contact card downloads as a file
   <FilesMatch "\.vcf$">
     Header set Content-Disposition "attachment; filename=\"Pure Lush Cleaning Co.vcf\""
   </FilesMatch>
   # Keep private pages and text files out of search results
-  <FilesMatch "^(404|redirect|clean-cache)\.html$">
+  <FilesMatch "^(404|redirect|clean-cache|thanks)\.html$">
     Header set X-Robots-Tag "noindex, follow"
   </FilesMatch>
   <FilesMatch "\.(vcf|webmanifest)$">
